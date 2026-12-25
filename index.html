@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>マイスターの塔 電工修行</title>
+<meta name="claude:search" content="第二種電気工事士の学科勉強を育成ゲームにしたスマホ向けページ。電工試験の虎へのリンクから問題を解き、結果を記録して確認テストに答えるとポイントがたまり、ガチャと仲間の育成ができる。夜の工房に下がる7つの電球が分野ごとの理解度で明るくなる。学習カルテ、模擬試験の記録、引き継ぎコードつき。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17181a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* 7つの電球＝7分野。理解度で工房が明るくなる。色はVVFケーブルの黒・白・赤と、接地線の緑。明るい1テーマ固定 */
+:root{color-scheme:light;--bg:#fff;--ink:#17181a;--mute:#5a5e63;--line:#dcdcd6;--soft:#f3f2ec;--red:#cf2418;--green:#187a43;--lamp:#ffd77a;--head:"Dela Gothic One","Hiragino Sans",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS 1p","Hiragino Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.25;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:22px 16px 30px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:8px 16px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:800;text-decoration:none;color:var(--ink);text-align:center}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.btn.dark{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.mute{color:var(--mute);font-size:14px}
+.bar{display:block;height:10px;border-radius:5px;background:#dedcd2;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:5px;transition:width .6s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#17181a;color:#fff}
+header div{max-width:720px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{font-size:17px}
+.pt{font-weight:800;font-size:15px;white-space:nowrap;background:#fff;color:#17181a;border-radius:99px;padding:3px 14px}
+.pt b{font-size:19px}
+</style>
+<header><div><h1>マイスターの塔 電工修行</h1><span class="pt"><b id="pt">0</b> pt</span></div></header>
+
+<style>
+.scene{position:relative;height:min(62vh,520px);min-height:400px;overflow:hidden;background:#0d1c1d;--lv:0}
+.room{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;transition:opacity 1s}
+.art>.room[src]{display:block}#roomMas{opacity:0}.art>.wall,.art>.floor,.art>.tools{display:none}
+.bdg{width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-right:6px}
+.wall{position:absolute;inset:0 0 21% 0;background:repeating-linear-gradient(90deg,transparent 0 78px,rgba(0,0,0,.22) 78px 80px),#2f6a63;filter:brightness(calc(.3 + var(--lv)*.95))}
+.floor{position:absolute;inset:79% 0 0 0;background:repeating-linear-gradient(90deg,#9c6b3f 0 108px,#7e5430 108px 111px);filter:brightness(calc(.32 + var(--lv)*.9));border-top:5px solid #51351d}
+.tools{position:absolute;left:0;right:0;bottom:21%;width:100%;height:42%;overflow:visible;filter:brightness(calc(.35 + var(--lv)*.85))}
+.lamps{position:absolute;inset:0 0 auto 0;max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr);height:158px}
+.lamps::before{content:"";position:absolute;top:0;left:-50vw;right:-50vw;height:12px;background:linear-gradient(#0b0b0b 0 4px,#f1f1f1 4px 8px,#d8261a 8px 12px)}
+.lamp{position:relative;border:0;background:none;padding:0;color:#fff;display:flex;flex-direction:column;align-items:center}
+.lamp::before{content:"";width:3px;height:calc(18px + var(--d)*1px);background:#0b0b0b;margin-top:12px}
+.lamp svg{width:32px;height:44px;overflow:visible;position:relative;z-index:1}
+.lamp .glow{position:absolute;top:calc(24px + var(--d)*1px);width:170px;height:170px;margin-top:-52px;border-radius:50%;background:radial-gradient(rgba(255,215,122,.95),rgba(255,215,122,.28) 38%,transparent 68%);opacity:var(--m);pointer-events:none}
+.lamp span{position:relative;z-index:1;font-size:13px;font-weight:800;line-height:1.15;margin-top:3px;text-shadow:0 1px 3px #000,0 0 5px #000}
+.hero{position:absolute;left:50%;bottom:6%;height:46%;transform:translateX(-50%) scale(var(--s));transform-origin:50% 100%}
+.hero img{height:100%;width:auto;max-width:78vw;object-fit:contain;display:block;filter:brightness(calc(.62 + var(--lv)*.42)) saturate(var(--e));animation:bob 3s ease-in-out infinite;transform-origin:50% 100%}
+.hero.sleep img{animation:nap 4s ease-in-out infinite}
+.hero.posed img{animation:none}
+.hero::before{content:"";position:absolute;left:8%;right:8%;bottom:-6px;height:20px;border-radius:50%;background:rgba(0,0,0,.42)}
+.hero.s3::after,.hero.s4::after{content:"";position:absolute;inset:-12% -22%;z-index:-1;border-radius:50%;background:radial-gradient(rgba(255,240,190,.75),transparent 66%)}
+@keyframes bob{50%{transform:scale(1.015,.982)}}
+@keyframes nap{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(-5deg) scale(1.02,.96)}}
+.say{position:absolute;left:50%;transform:translateX(-50%);bottom:55%;width:min(86vw,370px);background:#fff;border:2px solid #17181a;border-radius:14px;padding:8px 14px;font-weight:700;font-size:15px;line-height:1.45;text-align:center;z-index:2}
+.say::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:#fff;border:solid #17181a;border-width:0 2px 2px 0;transform:translateX(-50%) rotate(45deg)}
+.who{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:end;margin-bottom:18px}
+.who h2{font-size:25px}
+.rank{font-weight:800;color:#fff;background:var(--ink);border-radius:7px;padding:2px 11px;font-size:14px;justify-self:end}
+.who .bar{grid-column:1/-1}
+.who p{grid-column:1/-1}
+.sts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-block:2px solid var(--ink);margin:18px 0}
+.sts div{padding:10px 4px;text-align:center}
+.sts div+div{border-left:1px solid var(--line)}
+.sts b{display:block;font-family:var(--head);font-weight:400;font-size:27px;line-height:1.2}
+.sts small{font-size:.55em}
+.sts span{font-size:13px;color:var(--mute);line-height:1.3;display:block}
+.reco{background:var(--soft);margin:0 -16px;padding:18px 16px;display:grid;gap:10px}
+.reco h3{font-size:20px}
+</style>
+<main id="v-home">
+  <div class="scene" id="scene">
+    <img class="room" id="roomDark" alt=""><img class="room" id="roomLit" alt=""><img class="room" id="roomMas" alt="">
+    <div class="wall"></div>
+    <svg class="tools" viewBox="0 0 720 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <rect x="30" y="120" width="180" height="14" fill="#8a5c34"/><rect x="42" y="134" width="12" height="66" fill="#6d4726"/><rect x="186" y="134" width="12" height="66" fill="#6d4726"/>
+      <circle cx="80" cy="94" r="26" fill="none" stroke="#c9c9c4" stroke-width="13"/><circle cx="80" cy="94" r="26" fill="none" stroke="#8f8f8b" stroke-width="2"/>
+      <rect x="126" y="86" width="60" height="34" rx="4" fill="#cf2418"/><path d="M142 86v-9h28v9" fill="none" stroke="#7d140c" stroke-width="5"/>
+      <rect x="540" y="28" width="120" height="150" rx="5" fill="#cfd2cf"/><rect x="552" y="40" width="96" height="126" fill="#eceeea"/>
+      <g fill="#23272a"><rect x="562" y="52" width="76" height="22"/><rect x="562" y="84" width="16" height="30"/><rect x="582" y="84" width="16" height="30"/><rect x="602" y="84" width="16" height="30"/><rect x="622" y="84" width="16" height="30"/><rect x="562" y="122" width="16" height="30"/><rect x="582" y="122" width="16" height="30"/><rect x="602" y="122" width="16" height="30"/><rect x="622" y="122" width="16" height="30"/></g>
+      <path d="M600 28V-60" stroke="#b9bcb8" stroke-width="12"/>
+    </svg>
+    <div class="floor"></div>
+    <div class="lamps" id="lamps"></div>
+    <p class="say" id="say"></p>
+    <div class="hero" id="hero"><img id="heroImg" alt=""></div>
+  </div>
+  <div class="wrap">
+    <div class="who"><h2 id="hName"></h2><span class="rank" id="hRank"></span><span class="bar"><i id="hExp"></i></span><p class="mute" id="hNext"></p></div>
+    <div class="sts"><div><b id="sU"></b><span>理解度<br>（部屋の明るさ）</span></div><div><b id="sP"></b><span>進度<br>（解いた量）</span></div><div><b id="sB"></b><span>充電<br>（最近の勉強）</span></div></div>
+    <div class="reco" id="reco"></div>
+  </div>
+</main>
+
+<style>
+.lead{margin:8px 0 18px}
+.sub{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.sub h3{font-size:18px}
+.sub .bar{grid-column:1/-1;margin:4px 0 8px}
+.sub .acts{grid-column:1/-1;display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
+.sub .btn{min-height:46px;font-size:15px}
+.tag{font-size:13px;font-weight:800;color:var(--red);white-space:nowrap}
+.mock{background:#17181a;color:#fff;border-radius:16px;padding:18px;margin:20px 0;display:grid;gap:10px}
+.mock h3{font-size:21px}.mock .btn{border-color:#fff}.mock .btn.main{border-color:var(--red)}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}
+.links a{color:var(--ink);font-weight:700;min-height:44px;display:flex;align-items:center}
+</style>
+<main id="v-study" class="wrap" hidden>
+  <h2>電工試験の虎で修行する</h2>
+  <p class="lead">リンク先で問題を解き、ここに戻って結果を記録します。続く確認テストの出来で、もらえるポイントが変わります。</p>
+  <div id="subs"></div>
+  <div class="mock"><h3>模擬試験（50問）</h3><p>本番に近い形式で腕試し。60点以上で合格ラインです。</p>
+    <a class="btn main" data-go="mock" href="https://denko.hozan.co.jp/app/" target="_blank" rel="noopener">模擬試験を解きに行く</a><button class="btn" data-rec="mock">点数を記録する</button></div>
+  <h3>覚えるときに使う</h3>
+  <div class="links"><a href="https://denko.hozan.co.jp/point/index" target="_blank" rel="noopener">要点暗記集</a><a href="https://denko.hozan.co.jp/theorem/index" target="_blank" rel="noopener">公式集</a><a href="https://www.hozan.co.jp/corp/denko2/pc/02010/" target="_blank" rel="noopener">学科試験対策の一覧</a></div>
+  <p class="mute">「電工試験の虎」はホーザン株式会社のサイトです。このゲームは個人制作で、同社とは関係ありません。</p>
+</main>
+
+<style>
+.gacha{text-align:center;display:grid;gap:14px;justify-items:center}
+.panel{width:min(100%,340px);aspect-ratio:1/1.08;background:#cfd2cf;border:5px solid #8d918e;border-radius:12px;padding:16px;display:grid;place-items:center;position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;inset:14px;background:#eceeea;border:2px solid #a7aaa7}
+.sw{position:relative;width:96px;height:170px;background:#23272a;border-radius:12px;border:0;padding:0}
+.sw i{position:absolute;left:19px;right:19px;top:88px;height:62px;background:var(--red);border-radius:8px;transition:top .25s}
+.sw::before,.sw::after{position:absolute;left:0;right:0;font:800 13px "M PLUS 1p";color:#fff}
+.sw::before{content:"入";top:3px}.sw::after{content:"切";bottom:1px}
+.panel.on .sw i{top:22px}
+.panel.art{border:0;background-size:cover;aspect-ratio:1}.panel.art::before{display:none}
+.got{position:absolute;inset:0;background:radial-gradient(#fff6d8,#ffd77a 75%);display:grid;align-content:center;justify-items:center;animation:flash .7s}
+.got.rare{background:conic-gradient(from 0deg,#fff3c4,#ffb94a,#fff3c4,#ff8f6b,#fff3c4,#ffb94a,#fff3c4)}
+.got img{height:240px;max-width:88%;object-fit:contain}
+@keyframes flash{0%{opacity:0;filter:brightness(3)}100%{opacity:1;filter:none}}
+.gacha .btn{max-width:340px}
+.gacha details{text-align:left;width:min(100%,340px)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+</style>
+<main id="v-gacha" class="wrap" hidden>
+  <div class="gacha">
+    <h2 id="gTitle">分電盤ガチャ</h2>
+    <div class="panel" id="panel"><button class="sw" id="sw" aria-label="ブレーカーを入れてガチャを引く"><i></i></button><div class="got" id="got" hidden></div></div>
+    <p id="gMsg" aria-live="polite"></p>
+    <button class="btn main" id="pull"></button>
+    <details><summary>出る仲間と確率</summary><p class="mute">いつもの10人：各9.4％<br>匠：4％　匠空：2％<br>5回続けて新しい仲間が出ないと、5回目は必ず新しい仲間になります（全員そろうまで）。同じ仲間が出ると★が1つ増え（最大★5）、その仲間がもらう経験値が★1つにつき10％増えます。★5のあとは50ptに変わります。</p></details>
+  </div>
+</main>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:14px}
+.mem{border:2px solid var(--line);border-radius:14px;background:#fff;padding:8px 6px;text-align:center;font-weight:700;font-size:14px;line-height:1.35}
+.mem img{width:100%;height:96px;object-fit:contain;display:block;margin-bottom:4px}
+.mem.sel{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.mem.no img{filter:brightness(0);opacity:.16}
+.mem.no{color:var(--mute)}
+.mem small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.det{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:16px;align-items:center;background:var(--soft);margin:14px -16px 0;padding:18px 16px}
+.det>img{width:100%;height:170px;object-fit:contain}
+.det h3{font-size:21px}
+.det .btn{margin-top:8px;min-height:46px;font-size:15px}
+.steps{list-style:none;margin:20px 0 0;padding:0}
+.steps li{display:grid;grid-template-columns:6.5em 1fr;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+</style>
+<main id="v-team" class="wrap" hidden>
+  <h2>なかま <span id="tN"></span></h2>
+  <div class="det" id="det"></div>
+  <div class="grid" id="grid"></div>
+  <ul class="steps" id="steps"></ul>
+</main>
+
+<style>
+.wk{background:#17181a;color:#fff;border-radius:16px;padding:18px;display:grid;gap:10px;margin:14px 0 22px}
+.wk .btn{border-color:var(--red)}
+.wk h3{font-size:21px}
+.pts{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:15px}
+.pts .bar{background:#4a4c50}.pts .bar i{background:var(--lamp)}
+.tot{font-family:var(--head);font-size:40px;line-height:1.1}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:12px;overflow:hidden;margin-bottom:8px}
+.seg button{border:0;background:#fff;min-height:46px;font-weight:800}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.lg{display:grid;grid-template-columns:34px 46px 1fr auto;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-weight:700}
+.lg img{width:46px;height:46px;object-fit:contain}
+.lg .n{font-family:var(--head);font-size:22px;text-align:center}
+.lg.me{background:#fff3cf;border-radius:10px}
+.lg small{color:var(--mute);font-weight:400;font-size:13px}
+.lg .p{font-family:var(--head);font-size:20px}
+.co{display:flex;justify-content:space-between;background:#12302f;border-radius:14px;padding:14px 12px 10px}
+.co svg{width:30px;height:42px}
+.demo{background:#fff3cf;border-radius:10px;padding:10px 12px;font-size:14px}
+#lgBody{margin-top:10px}
+.nm{display:grid;gap:8px}
+.nm .now{font-family:var(--head);font-size:22px;text-align:center;padding:10px 0}
+</style>
+<main id="v-league" class="wrap" hidden><h2>週間リーグ</h2><div id="lgBody"></div></main>
+
+<style>
+.chart{display:grid;gap:14px;margin:18px 0 26px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-weight:700}
+.row em{font-style:normal;font-weight:400;font-size:14px;color:var(--mute)}
+.row .bar{grid-column:1/-1;height:16px;position:relative;overflow:visible;background:linear-gradient(90deg,transparent calc(60% - 1px),var(--ink) calc(60% - 1px) calc(60% + 1px),transparent calc(60% + 1px)),#dedcd2}
+.row .bar i{background:var(--green);opacity:.86}.row .bar i.low{background:var(--red)}
+.sect{border-top:2px solid var(--ink);padding-top:16px;margin-top:26px;display:grid;gap:10px}
+.mocks{display:flex;align-items:flex-end;gap:8px;height:150px;border-bottom:2px solid var(--ink);position:relative}
+.mocks::before{content:"60点";position:absolute;left:0;right:0;bottom:72px;border-top:1px dashed var(--red);font-size:13px;color:var(--red);line-height:1.2}
+.mocks div{flex:0 1 44px;text-align:center;font-weight:800;font-size:14px;position:relative}
+.mocks i{display:block;background:var(--ink)}
+textarea,input[type=number],input[type=date],select{width:100%;min-height:48px;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:8px 12px;font-size:16px}
+textarea{min-height:90px;font-size:14px}
+</style>
+<main id="v-karte" class="wrap" hidden>
+  <h2>学習カルテ</h2>
+  <p class="lead" id="kSum"></p>
+  <div class="chart" id="kRows"></div>
+  <p class="mute">理解度は、分野ごとに最近の約40問の正答率から計算します。解いた数が20問に届くまでは低めに出ます。確認テストは2倍の重みです。縦線は60％です。</p>
+  <div class="sect"><h3>模擬試験の点数</h3><div id="kMock"></div></div>
+  <div class="sect"><h3>試験日</h3><label for="exam">受験する日を入れると、工房に残り日数が出ます</label><input type="date" id="exam"></div>
+  <div class="sect"><h3>先生に見せる</h3><p>カルテを文章でコピーして、提出や相談に使えます。</p><button class="btn" id="cpK">カルテをコピー</button></div>
+  <div class="sect"><h3>引き継ぎ</h3><p>記録はこのブラウザの中だけに保存されます。機種変更や、履歴を消す前にコードをコピーしてください。コードはほかの人に見せないでください。</p>
+    <button class="btn" id="cpS">引き継ぎコードをコピー</button><label for="imp">コードを貼り付けて復元</label><textarea id="imp"></textarea><button class="btn" id="doImp">このコードで復元する</button><p id="kMsg" aria-live="polite"></p></div>
+</main>
+
+<style>
+dialog{border:0;padding:0;width:min(100%,560px);max-width:100%;max-height:92vh;margin:auto auto 0;border-radius:20px 20px 0 0;color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(8,16,17,.72)}
+.sheet{padding:22px 18px 26px;display:grid;gap:14px}
+.sheet h2{font-size:23px}
+.num{display:grid;grid-template-columns:1fr 56px 84px 56px;gap:8px;align-items:center;font-weight:700}
+.num button{height:50px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-size:22px;font-weight:800}
+.num input{text-align:center;font-weight:800;font-size:20px;padding:4px}
+.mrow{display:grid;grid-template-columns:1fr 66px 20px 66px;gap:6px;align-items:center;margin-top:6px;text-align:center}
+.mrow input{padding:4px;text-align:center}
+.mrow span:first-child{text-align:left;font-size:15px}
+.q{font-size:18px;font-weight:700;line-height:1.65}
+.sym{font-size:22px;white-space:nowrap}
+.fig svg{width:100%;max-width:380px;height:auto;display:block;margin:0 auto}
+.ch{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;text-align:left;width:100%;min-height:54px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px 12px}
+.ch b{width:34px;height:34px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center}
+.ch.ok{border-color:var(--green);background:#e7f4ec}.ch.ng{border-color:var(--red);background:#fdebe8}
+.v{font-family:var(--head);font-size:23px;color:var(--green)}.v.ng{color:var(--red)}
+.res{list-style:none;margin:0;padding:0}
+.res li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.big{font-family:var(--head);font-size:46px;line-height:1.1;text-align:center}
+.up{background:#17181a;color:#fff;border-radius:14px;padding:14px;text-align:center;font-weight:800}
+.up img{height:150px;display:block;margin:0 auto 6px;max-width:100%;object-fit:contain}
+.react{height:104px;float:right;margin-left:8px;object-fit:contain}
+.evt{border-radius:14px;background:#2f6a63 center/cover;color:#fff;min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:18px;gap:6px}
+.evt.art{min-height:min(66vh,620px);text-shadow:0 1px 4px #000,0 0 10px #000}
+.evt img{height:240px;object-fit:contain}
+.title{position:fixed;inset:0;z-index:9;background:#0d1c1d;display:grid;justify-items:center;align-content:space-between;padding:9vh 20px 6vh;text-align:center;color:#fff}
+.title img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.title h2,.title button{position:relative}
+.title h2{font-size:clamp(32px,10vw,56px);text-shadow:0 3px 0 #0b0b0b,0 0 18px #000}
+.title .btn{max-width:320px}
+nav{position:fixed;inset:auto 0 0 0;background:#fff;border-top:2px solid var(--ink);z-index:5}
+nav div{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav button{border:0;background:none;min-height:62px;font-size:13px;font-weight:800;color:var(--mute);display:grid;justify-items:center;align-content:center;gap:2px;padding:0}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:var(--red)}
+</style>
+<div class="title" id="title" hidden><img id="titleArt" alt=""><h2>マイスターの塔<br>電工修行</h2><button class="btn main" id="start">はじめる</button></div>
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
+<nav aria-label="画面の切り替え"><div>
+<button data-v="home"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z"/></svg>工房</button>
+<button data-v="study"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>勉強</button>
+<button data-v="gacha"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 6h4v6h-4z"/></svg>ガチャ</button>
+<button data-v="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-5 3-7 7-7s7 2 7 7M16 4a4 4 0 0 1 0 8M19 21c0-3-1-5-3-6"/></svg>なかま</button>
+<button data-v="league"><svg viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 15v5M8 21h8"/></svg>リーグ</button>
+<button data-v="karte"><svg viewBox="0 0 24 24"><path d="M5 21V11M12 21V4M19 21v-7M2 21h20"/></svg>カルテ</button>
+</div></nav>
+
+<script src="questions.js"></script>
+<script src="art.js"></script>
+<script src="words.js"></script>
+<script src="league.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
