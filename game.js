@@ -88,7 +88,9 @@ function talk(){
 function rHome(){
   const u=avg(under),b=batt(),t=S.team[S.me],c=chr(S.me);
   $('scene').style.setProperty('--lv',u/100);
-  if(ART.has('room-dark')&&ART.has('room-lit')){$('scene').classList.add('art');$('roomLit').style.opacity=Math.min(1,u/75);if(art('room-master'))$('roomMas').style.opacity=u>=80?1:0}
+  if(ART.has('room-dark')&&ART.has('room-lit')){$('scene').classList.add('art');// 15％未満は荒れた消灯の絵。そこから先は、点灯の絵と配置が同じ room-dim の上に room-lit を重ねて明るくする
+    const base=u>=15&&art('room-dim')||art('room-dark');if($('roomDark').getAttribute('src')!==base)$('roomDark').src=base;
+    $('roomLit').style.opacity=art('room-dim')?Math.min(1,Math.max(0,(u-15)/50)):Math.min(1,u/75);if(art('room-master'))$('roomMas').style.opacity=u>=80?1:0}
   document.querySelectorAll('.lamp').forEach((e,i)=>{const k=CATS[i],m=under(k.id);e.style.setProperty('--m',m/100);e.querySelector('.glass').setAttribute('fill',m?`color-mix(in srgb,#ffe69a ${20+m*.8}%,#3c4a49)`:'#3c4a49');e.querySelector('.fil').setAttribute('stroke',m?'#e88a12':'#8b9695');e.querySelector('span').innerHTML=`${k.s}<br>${m}%`;e.setAttribute('aria-label',`${k.n} 理解度${m}％`)});
   $('sU').innerHTML=u+'<small>%</small>';$('sP').innerHTML=avg(prog)+'<small>%</small>';$('sB').innerHTML=b+'<small>%</small>';
   if(c){
@@ -103,7 +105,7 @@ function rHome(){
   $('reco').innerHTML=`<h3>きょうのおすすめ：${k.n}</h3><p>いちばん暗い電球です。記録するとポイントが1.2倍になります。${S.exam&&dnum(S.exam)>=dnum(day())?`<br>試験まであと${dnum(S.exam)-dnum(day())}日`:''}</p><a class="btn main" data-go="${k.id}" href="${k.url}" target="_blank" rel="noopener">電工試験の虎で解く</a><button class="btn" data-rec="${k.id}">解いた結果を記録する</button>`;
 }
 // ===== 勉強 =====
-function rStudy(){const r=reco().id;$('subs').innerHTML=CATS.map(c=>`<div class="sub"><h3>${art('cat-'+c.id)?`<img class="bdg" src="${art('cat-'+c.id)}" alt="">`:''}${c.n}</h3><span class="${c.id===r?'tag':'mute'}">${c.id===r?'おすすめ 1.2倍':`${S.solved[c.id]}問`}</span><span class="bar"><i style="width:${under(c.id)}%"></i></span><div class="acts"><a class="btn main" data-go="${c.id}" href="${c.url}" target="_blank" rel="noopener">解きに行く</a><button class="btn" data-rec="${c.id}">記録する</button></div></div>`).join('')}
+function rStudy(){if(art('cat-mock'))$('mkI').src=art('cat-mock');const r=reco().id;$('subs').innerHTML=CATS.map(c=>`<div class="sub"><h3>${art('cat-'+c.id)?`<img class="bdg" src="${art('cat-'+c.id)}" alt="">`:''}${c.n}</h3><span class="${c.id===r?'tag':'mute'}">${c.id===r?'おすすめ 1.2倍':`${S.solved[c.id]}問`}</span><span class="bar"><i style="width:${under(c.id)}%"></i></span><div class="acts"><a class="btn main" data-go="${c.id}" href="${c.url}" target="_blank" rel="noopener">解きに行く</a><button class="btn" data-rec="${c.id}">記録する</button></div></div>`).join('')}
 
 // ===== 記録 → 確認テスト → ごほうび =====
 const open=h=>{$('sheet').innerHTML=h;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
@@ -190,7 +192,7 @@ function rTeam(){
 function rKarte(){
   $('kSum').textContent=`勉強した日 ${S.days.length}日・解いた問題 ${CATS.reduce((a,c)=>a+S.solved[c.id],0)}問・平均の理解度 ${avg(under)}％`;
   $('kRows').innerHTML=CATS.map(c=>{const u=under(c.id);return `<div class="row"><span>${c.n}</span><span>${u}%　<em>${S.solved[c.id]}問</em></span><span class="bar"><i class="${u<60?'low':''}" style="width:${u}%"></i></span></div>`}).join('');
-  $('kMock').innerHTML=S.mocks.length?`<div class="mocks">${S.mocks.slice(-7).map(m=>`<div>${m.p}<i style="height:${m.p*1.2}px"></i></div>`).join('')}</div>`:'<p class="mute">まだ記録がありません。7つの電球がつき始めたら挑戦しよう。</p>';
+  $('kMock').innerHTML=S.mocks.length?`${art('badge-pass')&&S.mocks.some(m=>m.p>=60)?`<p style="margin-bottom:8px"><img class="bdg" style="width:52px;height:52px" src="${art('badge-pass')}" alt=""><b>合格ラインを突破！</b></p>`:''}<div class="mocks">${S.mocks.slice(-7).map(m=>`<div>${m.p}<i style="height:${m.p*1.2}px"></i></div>`).join('')}</div>`:'<p class="mute">まだ記録がありません。7つの電球がつき始めたら挑戦しよう。</p>';
   if(document.activeElement!==$('exam'))$('exam').value=S.exam;
 }
 const karteText=()=>`【学習カルテ】${day()}\n相棒：${chr(S.me)?`${chr(S.me).n} Lv${S.team[S.me].lv}（${RANK[S.team[S.me].rk].n}）`:'なし'}\n${$('kSum').textContent}\n`+CATS.map(c=>`・${c.n}：理解度${under(c.id)}％（${S.solved[c.id]}問）`).join('\n')+(S.mocks.length?`\n模擬試験：${S.mocks.slice(-5).map(m=>m.p+'点').join(' → ')}`:'')+`\n次にやる分野：${reco().n}`;
@@ -221,7 +223,7 @@ $('doImp').addEventListener('click',()=>{try{const v=$('imp').value.trim();if(!v
 // 電工試験の虎から戻ってきたら、記録画面を出す
 const back=()=>{if(!$('title').hidden||document.visibilityState!=='visible'||$('dlg').open||!S.me)return;if(S.job)quiz();else if(S.trip)report(S.trip,true)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){back();if(!$('dlg').open)render()}});
-if(ART.has('room-dark')&&ART.has('room-lit'))for(const [i,n] of [['roomDark','room-dark'],['roomLit','room-lit'],['roomMas','room-master']])if(art(n))$(i).src=art(n);
+if(ART.has('room-dark')&&ART.has('room-lit'))for(const [i,n] of [['roomLit','room-lit'],['roomMas','room-master']])if(art(n))$(i).src=art(n);
 if(art('gacha-panel')){$('panel').classList.add('art');$('panel').style.backgroundImage=`url(${art('gacha-panel')})`}
 go('home');LEAGUE.day();
 if(art('title')&&!S.job&&!S.trip){$('titleArt').src=art('title');$('title').hidden=false;$('start').addEventListener('click',()=>{$('title').hidden=true;back()})}else back();

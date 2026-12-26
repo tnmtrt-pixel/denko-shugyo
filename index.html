@@ -48,7 +48,10 @@ header h1{font-size:17px}
 <style>
 .scene{position:relative;height:min(62vh,520px);min-height:400px;overflow:hidden;background:#0d1c1d;--lv:0}
 .room{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;transition:opacity 1s}
+.scene.art{max-width:860px;margin:0 auto}
 .art>.room[src]{display:block}#roomMas{opacity:0}.art>.wall,.art>.floor,.art>.tools{display:none}
+.bdg:not([src]){display:none}
+
 .bdg{width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-right:6px}
 .wall{position:absolute;inset:0 0 21% 0;background:repeating-linear-gradient(90deg,transparent 0 78px,rgba(0,0,0,.22) 78px 80px),#2f6a63;filter:brightness(calc(.3 + var(--lv)*.95))}
 .floor{position:absolute;inset:79% 0 0 0;background:repeating-linear-gradient(90deg,#9c6b3f 0 108px,#7e5430 108px 111px);filter:brightness(calc(.32 + var(--lv)*.9));border-top:5px solid #51351d}
@@ -68,7 +71,7 @@ header h1{font-size:17px}
 .hero.s3::after,.hero.s4::after{content:"";position:absolute;inset:-12% -22%;z-index:-1;border-radius:50%;background:radial-gradient(rgba(255,240,190,.75),transparent 66%)}
 @keyframes bob{50%{transform:scale(1.015,.982)}}
 @keyframes nap{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(-5deg) scale(1.02,.96)}}
-.say{position:absolute;left:50%;transform:translateX(-50%);bottom:55%;width:min(86vw,370px);background:#fff;border:2px solid #17181a;border-radius:14px;padding:8px 14px;font-weight:700;font-size:15px;line-height:1.45;text-align:center;z-index:2}
+.say{text-wrap:balance;position:absolute;left:50%;transform:translateX(-50%);bottom:55%;width:min(86vw,370px);background:#fff;border:2px solid #17181a;border-radius:14px;padding:8px 14px;font-weight:700;font-size:15px;line-height:1.45;text-align:center;z-index:2}
 .say::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:#fff;border:solid #17181a;border-width:0 2px 2px 0;transform:translateX(-50%) rotate(45deg)}
 .who{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:end;margin-bottom:18px}
 .who h2{font-size:25px}
@@ -112,6 +115,7 @@ header h1{font-size:17px}
 .lead{margin:8px 0 18px}
 .sub{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
 .sub h3{font-size:18px}
+.sub .bdg,.mock .bdg{width:44px;height:44px}
 .sub .bar{grid-column:1/-1;margin:4px 0 8px}
 .sub .acts{grid-column:1/-1;display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
 .sub .btn{min-height:46px;font-size:15px}
@@ -125,7 +129,7 @@ header h1{font-size:17px}
   <h2>電工試験の虎で修行する</h2>
   <p class="lead">リンク先で問題を解き、ここに戻って結果を記録します。続く確認テストの出来で、もらえるポイントが変わります。</p>
   <div id="subs"></div>
-  <div class="mock"><h3>模擬試験（50問）</h3><p>本番に近い形式で腕試し。60点以上で合格ラインです。</p>
+  <div class="mock"><h3><img class="bdg" id="mkI" alt="">模擬試験（50問）</h3><p>本番に近い形式で腕試し。60点以上で合格ラインです。</p>
     <a class="btn main" data-go="mock" href="https://denko.hozan.co.jp/app/" target="_blank" rel="noopener">模擬試験を解きに行く</a><button class="btn" data-rec="mock">点数を記録する</button></div>
   <h3>覚えるときに使う</h3>
   <div class="links"><a href="https://denko.hozan.co.jp/point/index" target="_blank" rel="noopener">要点暗記集</a><a href="https://denko.hozan.co.jp/theorem/index" target="_blank" rel="noopener">公式集</a><a href="https://www.hozan.co.jp/corp/denko2/pc/02010/" target="_blank" rel="noopener">学科試験対策の一覧</a></div>
@@ -141,7 +145,7 @@ header h1{font-size:17px}
 .sw::before,.sw::after{position:absolute;left:0;right:0;font:800 13px "M PLUS 1p";color:#fff}
 .sw::before{content:"入";top:3px}.sw::after{content:"切";bottom:1px}
 .panel.on .sw i{top:22px}
-.panel.art{border:0;background-size:cover;aspect-ratio:1}.panel.art::before{display:none}
+.panel.art{border:0;background-size:cover;aspect-ratio:1}.panel.art::before{display:none}.panel.art .sw{transform:translateY(-3%) scale(.74)}
 .got{position:absolute;inset:0;background:radial-gradient(#fff6d8,#ffd77a 75%);display:grid;align-content:center;justify-items:center;animation:flash .7s}
 .got.rare{background:conic-gradient(from 0deg,#fff3c4,#ffb94a,#fff3c4,#ff8f6b,#fff3c4,#ffb94a,#fff3c4)}
 .got img{height:240px;max-width:88%;object-fit:contain}
@@ -173,7 +177,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .det h3{font-size:21px}
 .det .btn{margin-top:8px;min-height:46px;font-size:15px}
 .steps{list-style:none;margin:20px 0 0;padding:0}
-.steps li{display:grid;grid-template-columns:6.5em 1fr;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.steps li{display:grid;grid-template-columns:9em 1fr;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 </style>
 <main id="v-team" class="wrap" hidden>
   <h2>なかま <span id="tN"></span></h2>
@@ -260,8 +264,8 @@ dialog::backdrop{background:rgba(8,16,17,.72)}
 .evt{border-radius:14px;background:#2f6a63 center/cover;color:#fff;min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:18px;gap:6px}
 .evt.art{min-height:min(66vh,620px);text-shadow:0 1px 4px #000,0 0 10px #000}
 .evt img{height:240px;object-fit:contain}
-.title{position:fixed;inset:0;z-index:9;background:#0d1c1d;display:grid;justify-items:center;align-content:space-between;padding:9vh 20px 6vh;text-align:center;color:#fff}
-.title img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.title{position:fixed;inset:0;z-index:9;overflow:hidden;background:linear-gradient(#030a2e 45%,#141a30);display:grid;justify-items:center;align-content:space-between;padding:9vh 20px 6vh;text-align:center;color:#fff}
+.title img{--w:min(108vw,66.7vh);position:absolute;left:50%;transform:translateX(-50%);width:var(--w);height:calc(var(--w)*1.5);bottom:calc((100vh - var(--w)*1.5)*.4);-webkit-mask:linear-gradient(transparent,#000 14%,#000 95%,transparent);mask:linear-gradient(transparent,#000 14%,#000 95%,transparent)}
 .title h2,.title button{position:relative}
 .title h2{font-size:clamp(32px,10vw,56px);text-shadow:0 3px 0 #0b0b0b,0 0 18px #000}
 .title .btn{max-width:320px}
