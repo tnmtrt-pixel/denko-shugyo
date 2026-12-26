@@ -10,6 +10,8 @@ for(const q of window.QUIZ){
   if(!q.exp)bad.push('解説なし: '+q.q);if(q.f&&!window.FIG[q.f])bad.push('図がない: '+q.q);
 }
 for(const k in SUB)if((m[k]||0)<4)bad.push('確認テストの問題が4問未満: '+k);
+new Function('window',fs.readFileSync(path.join(root,'zumen_data.js'),'utf8'))(window);
+window.ZUMEN.list.forEach((d,i)=>{if(d.q.length!==6||new Set(d.q.slice(1,5)).size!==4)bad.push('検印テストの形が不正: No.'+(i+1));for(const l of d.l)if((l.length-1)%2||l.length<5)bad.push('線の点が不正: No.'+(i+1))});if(window.ZUMEN.list.length!==13)bad.push('図面が13枚でない');
 for(const k of K)if((n[k]||0)<6)bad.push('問題が6問未満: '+k);
 for(const m of game.matchAll(/\{id:'(\w+)',n:'[^']+',best:/g))if(!fs.existsSync(path.join(root,'img',m[1]+'.webp')))bad.push('立ち絵がない: '+m[1]);
 for(const a of window.ART)if(!fs.existsSync(path.join(root,'img/art',a+'.webp')))bad.push('追加画像がない: '+a);

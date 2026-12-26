@@ -69,9 +69,9 @@ function pick(i){const T=G.S.wt;if(!T||T.a.length>=10||posting)return;T.a.push(o
 async function send(){
   if(posting)return;posting=true;const S=G.S,T=S.wt;G.open('<h2>採点中……</h2>');
   try{
-    const r=await api('send',{wk:T.wk,a:T.a}),pt=S.wdone===T.wk?0:r.sc*10;S.pt+=pt;S.wdone=T.wk;
+    const r=await api('send',{wk:T.wk,a:T.a}),fresh=S.wdone!==T.wk,pt=fresh?r.sc*10:0;S.pt+=pt;if(fresh)G.pieces(5);S.wdone=T.wk;
     T.q.forEach((id,i)=>G.answered(QUIZ.find(q=>q.id===id),r.marks[i]));S.wt=null;G.save();B=null;posting=false;
-    G.open(`<h2>${r.sc>=8?'すばらしい！':r.sc>=6?'合格ライン突破！':'おつかれさま！'}</h2><p class="big">${r.sc} / 10</p><ul class="res"><li><span>リーグの得点</span><b>+${r.sc*10+r.gr}</b></li>${r.gr?`<li><span>うち、伸びのボーナス</span><b>${r.gr}</b></li>`:''}<li><span>ガチャのポイント</span><b>+${pt} pt</b></li></ul>${T.q.map((id,i)=>{const q=QUIZ.find(x=>x.id===id);return `<div><p><b style="color:var(--${r.marks[i]?'green':'red'})">${r.marks[i]?'○':'×'}</b> ${q.q}</p><p class="mute"><b>正解：${q.choices[q.answer]}</b><br>${q.exp}</p></div>`}).join('')}<button class="btn main" data-do="lgEnd">リーグへ戻る</button>`);
+    G.open(`<h2>${r.sc>=8?'すばらしい！':r.sc>=6?'合格ライン突破！':'おつかれさま！'}</h2><p class="big">${r.sc} / 10</p><ul class="res"><li><span>リーグの得点</span><b>+${r.sc*10+r.gr}</b></li>${r.gr?`<li><span>うち、伸びのボーナス</span><b>${r.gr}</b></li>`:''}<li><span>ガチャのポイント</span><b>+${pt} pt</b></li>${fresh?'<li><span>図面のピース</span><b>5枚</b></li>':''}</ul>${T.q.map((id,i)=>{const q=QUIZ.find(x=>x.id===id);return `<div><p><b style="color:var(--${r.marks[i]?'green':'red'})">${r.marks[i]?'○':'×'}</b> ${q.q}</p><p class="mute"><b>正解：${q.choices[q.answer]}</b><br>${q.exp}</p></div>`}).join('')}<button class="btn main" data-do="lgEnd">リーグへ戻る</button>`);
   }catch(e){posting=false;if(e.code==='week'||e.code==='done'){S.wt=null;G.save();B=null}
     G.open(`<h2>送れませんでした</h2><p>${msg(e)}</p>${S.wt?'<p>答えは保存してあります。</p><button class="btn main" data-do="lgSend">もう一度送る</button>':''}<button class="btn" data-do="lgEnd">リーグへ戻る</button>`)}
 }

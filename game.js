@@ -46,6 +46,7 @@ const pose=(id,p)=>art(`${id}-${p}`)||`img/${id}.webp`;
 const badge=i=>art('badge-'+i)?`<img class="bdg" src="${art('badge-'+i)}" alt="">`:'';
 
 // ===== 保存（読み込み時に形と範囲を検査する） =====
+let ZU=null; // 図面集め（zumen.js）。下でつなぐ
 function clean(o){
   o=o&&typeof o==='object'?o:{};const s={pt:int(o.pt,0,1e6),me:'',team:{},sh:{},sd:{},solved:{},mocks:[],days:[],last:isDay(o.last)?o.last:'',today:{d:'',got:0},miss:int(o.miss,0,99),exam:isDay(o.exam)?o.exam:'',trip:null,job:null,seen:{},lit:!!o.lit,prof:null,wt:null,wdone:int(o.wdone,0,1e6),dayq:isDay(o.dayq)?o.dayq:''};
   for(const c of CH){const t=o.team&&o.team[c.id];if(t)s.team[c.id]={lv:int(t.lv,1,99),ex:int(t.ex,0,9999),st:int(t.st,1,CFG.maxStar),rk:int(t.rk,0,4)}}
@@ -62,7 +63,7 @@ function clean(o){
   const p=o.prof;if(p&&/^[0-9a-f]{24}$/.test(p.id)&&/^[0-9a-f]{32}$/.test(p.sec)&&Array.isArray(p.w)&&p.w.length===3)s.prof={id:p.id,sec:p.sec,w:p.w.map(n=>int(n,0,999)),g:/^[A-Z0-9]{4,8}$/.test(p.g)?p.g:'',reg:!!p.reg};
   const w=o.wt;if(w&&Array.isArray(w.q)&&w.q.length===10&&w.q.every(i=>QUIZ.some(q=>q.id===i))&&Array.isArray(w.a))s.wt={wk:int(w.wk,0,1e6),q:w.q,a:w.a.slice(0,10).map(n=>int(n,0,3))};
   if(o.seen)for(const q of QUIZ)if(o.seen[q.id])s.seen[q.id]=int(o.seen[q.id],0,99);
-  s.me=s.team[o.me]?o.me:Object.keys(s.team)[0]||'';return s;
+  s.zu=ZU?ZU.clean(o.zu):o.zu;s.me=s.team[o.me]?o.me:Object.keys(s.team)[0]||'';return s;
 }
 let S;try{S=clean(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=clean({})}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -79,7 +80,7 @@ function addRec(id,n,c,q){S.sh[id].push([n,c,q?1:0]);S.sh[id]=S.sh[id].slice(-30
 function addCat(k,n,c){const L=inCat(k);for(const x of L){S.sh[x.id].push([n/L.length,c/L.length,0]);S.sh[x.id]=S.sh[x.id].slice(-30);S.sd[x.id]+=n/L.length}S.solved[k]+=n}
 function addQ(q,ok){addRec(q.s,1,ok?1:0,1);S.seen[q.id]=(S.seen[q.id]||0)+1}
 const avg=f=>Math.round(CATS.reduce((a,c)=>a+f(c.id),0)/CATS.length);
-const batt=()=>S.last?Math.max(0,100-25*Math.max(0,dnum(day())-dnum(S.last))):50;
+const batt=()=>Math.max(ZU.charge(),S.last?Math.max(0,100-25*Math.max(0,dnum(day())-dnum(S.last))):50); // 今日の1問だけでも50％まで充電
 const reco=()=>[...SUBS].sort((a,b)=>uSub(a.id)-uSub(b.id)||S.sd[a.id]-S.sd[b.id])[0];
 const need=lv=>15+5*lv;
 
@@ -100,6 +101,7 @@ function talk(){
   return uSub(s.id)>=60&&Math.random()<.4?c.l[1].replace('{c}',s.n):c.l[0].replace('{c}',reco().n);
 }
 function rHome(){
+  $('daily').innerHTML=ZU.card();
   const u=avg(under),b=batt(),t=S.team[S.me],c=chr(S.me);
   $('scene').style.setProperty('--lv',u/100);
   if(ART.has('room-dark')&&ART.has('room-lit')){$('scene').classList.add('art');// 15％未満は荒れた消灯の絵。そこから先は、点灯の絵と配置が同じ room-dim の上に room-lit を重ねて明るくする
@@ -111,7 +113,7 @@ function rHome(){
     $('hero').className=`hero s${t.rk}${b<=25?' sleep':''}`;$('hero').style.setProperty('--s',.74+t.rk*.07);$('hero').style.setProperty('--e',b<=25?.35:b<=50?.75:1);
     const src=b<=25?pose(c.id,'sleep'):t.rk===4?pose(c.id,'master'):`img/${c.id}.webp`;if($('heroImg').getAttribute('src')!==src){$('heroImg').src=src;$('heroImg').alt=c.n}
     $('hero').classList.toggle('posed',b<=25&&ART.has(c.id+'-sleep'));
-    $('say').textContent=sayT||talk();sayT='';
+    $('say').textContent=sayT||(ZU.done()?talk():'今日の1問、いっしょにやろう！');sayT='';
     $('hName').textContent=`${c.n}　Lv${t.lv}`;$('hRank').innerHTML=badge(t.rk)+RANK[t.rk].n;$('hExp').style.width=t.ex/need(t.lv)*100+'%';
     const r=RANK[t.rk+1];$('hNext').textContent=`次のレベルまで ${need(t.lv)-t.ex}`+(r?`／「${r.n}」への昇級：Lv${r.lv}と理解度${r.u}％`:'／最高位に到達');
   }
@@ -166,9 +168,9 @@ function finish(){
   const got=Math.min(full,Math.max(0,CFG.dayCap-S.today.got)),first=S.last!==d?CFG.firstBonus:0;
   S.today.got+=got;S.pt+=got+first;S.last=d;if(!S.days.includes(d))S.days.push(d);
   const c=chr(S.me),like=c.best==='all'||c.best===(sub(j.k)||{k:j.k}).k,exp=Math.round(got*(like?1.5:1)*(1+.1*(S.team[S.me].st-1))),r=addExp(exp),t=S.team[S.me];
-  S.job=null;sayT=c.l[3];S.dayq=d;
+  S.job=null;sayT=c.l[3];const bd=ZU.reward(j.n);S.dayq=d;
   const lit=!S.lit&&CATS.every(x=>under(x.id)>=60),ev=evq=r.rk&&t.rk===4?'meister':lit?'lit':'';if(evq==='lit')S.lit=true;save();LEAGUE.day();
-  open(`<h2>おつかれさま！</h2><p class="big">+${got+first} pt</p><ul class="res"><li><span>解いた分（${j.n}問・正解${j.c}）</span><b>${base}</b></li><li><span>確認テスト ${j.ok}/${j.qs.length}問正解</span><b>×${rate}</b></li>${j.reco?`<li><span>おすすめ分野</span><b>×${CFG.recoRate}</b></li>`:''}${got<full?`<li><span>1日の上限（${CFG.dayCap}pt）に到達</span><b>${got}</b></li>`:''}${first?`<li><span>きょう最初の記録</span><b>+${first}</b></li>`:''}<li><span>${c.n}の経験値${like?'（得意分野1.5倍）':''}</span><b>+${exp}</b></li></ul>${r.lv||r.rk?`<div class="up"><img src="${pose(c.id,'joy')}" alt="">${r.rk?`${c.n}が「${RANK[t.rk].n}」に昇級！`:`${c.n}が Lv${t.lv} になった！`}</div>`:''}<button class="btn main" data-do="${ev?'event':'home'}">${ev?'……工房のようすが変だ！':'工房へ戻る'}</button>`);
+  open(`<h2>おつかれさま！</h2><p class="big">+${got+first} pt</p><ul class="res"><li><span>解いた分（${j.n}問・正解${j.c}）</span><b>${base}</b></li><li><span>確認テスト ${j.ok}/${j.qs.length}問正解</span><b>×${rate}</b></li>${j.reco?`<li><span>おすすめ分野</span><b>×${CFG.recoRate}</b></li>`:''}${got<full?`<li><span>1日の上限（${CFG.dayCap}pt）に到達</span><b>${got}</b></li>`:''}${first?`<li><span>きょう最初の記録</span><b>+${first}</b></li>`:''}${bd?`<li><span>図面のピース</span><b>${bd}枚</b></li>`:''}<li><span>${c.n}の経験値${like?'（得意分野1.5倍）':''}</span><b>+${exp}</b></li></ul>${r.lv||r.rk?`<div class="up"><img src="${pose(c.id,'joy')}" alt="">${r.rk?`${c.n}が「${RANK[t.rk].n}」に昇級！`:`${c.n}が Lv${t.lv} になった！`}</div>`:''}<button class="btn main" data-do="${ev?'event':'home'}">${ev?'……工房のようすが変だ！':'工房へ戻る'}</button>`);
 }
 
 // 節目の一枚絵
@@ -218,13 +220,16 @@ async function copy(t){try{await navigator.clipboard.writeText(t);$('kMsg').text
 
 // 週間リーグ（league.js）に渡すもの
 const LEAGUE=window.makeLeague({$,CATS,CH,chr,cat,shuf,FIG,QUIZ,open,shut,save,render:()=>{if(view==='league')render();else $('pt').textContent=S.pt},get S(){return S},
-  sub,answered:addQ});
+  sub,answered:addQ,pieces:n=>ZU.add(n)});
+
+// 図面集め（zumen.js）に渡すもの
+ZU=window.makeZumen({$,CATS,SUBS,cat,sub,shuf,QUIZ,FIG,uSub,day,open,save,render:()=>render(),answered:addQ,go:v=>go(v),get S(){return S}});S.zu=ZU.clean(S.zu);
 
 // ===== 画面と操作 =====
 let view='home';
-function render(){$('pt').textContent=S.pt;({home:rHome,study:rStudy,gacha:rGacha,team:rTeam,league:()=>LEAGUE.render(),karte:rKarte})[view]()}
-function go(v){if(!S.me&&v!=='gacha')v='gacha';view=v;for(const x of ['home','study','gacha','team','league','karte'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v==='gacha'&&!spin){$('got').hidden=true;$('panel').classList.remove('on');$('gMsg').textContent=''}render();scrollTo(0,0)}
-const DO={...LEAGUE.acts,send,sendMock,event,next:quiz,cancel(){S.trip=null;save();shut()},home(){$('dlg').close();go('home')},snack(){if(S.pt<CFG.snack)return;S.pt-=CFG.snack;const r=addExp(CFG.snackExp);save();render();if(r.rk)open(`<div class="up"><img src="img/${S.me}.webp" alt="">${chr(S.me).n}が「${RANK[S.team[S.me].rk].n}」に昇級！</div><button class="btn main" data-do="cancel">とじる</button>`)}};
+function render(){$('pt').textContent=S.pt;({home:rHome,study:rStudy,gacha:rGacha,team:rTeam,league:()=>LEAGUE.render(),zu:ZU.render,karte:rKarte})[view]()}
+function go(v){if(!S.me&&v!=='gacha')v='gacha';view=v;for(const x of ['home','study','gacha','team','league','karte','zu'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===(v==='zu'?'home':v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v==='gacha'&&!spin){$('got').hidden=true;$('panel').classList.remove('on');$('gMsg').textContent=''}render();scrollTo(0,0)}
+const DO={...LEAGUE.acts,...ZU.acts,send,sendMock,event,next:quiz,cancel(){S.trip=null;save();shut()},home(){$('dlg').close();go('home')},snack(){if(S.pt<CFG.snack)return;S.pt-=CFG.snack;const r=addExp(CFG.snackExp);save();render();if(r.rk)open(`<div class="up"><img src="img/${S.me}.webp" alt="">${chr(S.me).n}が「${RANK[S.team[S.me].rk].n}」に昇級！</div><button class="btn main" data-do="cancel">とじる</button>`)}};
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-v],[data-go],[data-rec],[data-lamp],[data-do],[data-a],[data-st],[data-me],[data-w]');if(!b)return;const d=b.dataset;
   if(d.v)go(d.v);else if(d.go){S.trip=d.go;save()}else if(d.rec)report(d.rec);else if(d.lamp){const u=under(d.lamp),lo=inCat(d.lamp).sort((a,b)=>uSub(a.id)-uSub(b.id))[0];$('say').textContent=`${cat(d.lamp).n}：理解度${u}％。一番暗いのは「${lo.n}」${uSub(lo.id)}％`}
