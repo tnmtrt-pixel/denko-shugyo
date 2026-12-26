@@ -1,6 +1,6 @@
 // 週間リーグ。サーバーは「マイスターの塔」と同じ meister-tower-online（受け口は /api/dk/）
 window.makeLeague=G=>{
-const {$,CATS,CH,chr,cat,shuf,QUIZ,FIG}=G,LV=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const {$,CATS,CH,chr,cat,sub,shuf,QUIZ,FIG}=G,LV=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const API=(LV&&new URLSearchParams(location.search).get('api'))||'https://meister-tower-online.tnmtrt.workers.dev';
 const DEMO=!LV&&!/\.github\.io$/.test(location.hostname); // GitHub以外（Claudeの見本）では通信せず、見本を出す
 const W=window.DWORDS,NAMES={...Object.fromEntries(CH.map(c=>[c.id,c.n])),nero:'ネロ',okajun:'オカジュン',hayate:'ハヤテ',kurogane:'クロガネ',lionex:'ライオネクス',seraph:'セラフ',hakurou:'ハクロウ',guardian:'ガーディアン',libra:'リブラ',spino:'スピノボーン',verdict:'ヴェルディクト',eclipse:'エクリプス'};
@@ -63,7 +63,7 @@ async function join(g){const S=G.S,p=S.prof;const r=await api('join',{w:p.w,icon
 function show(){
   const T=G.S.wt;if(!T)return;if(T.a.length>=10)return send();
   const q=QUIZ.find(x=>x.id===T.q[T.a.length]);ord=shuf([0,1,2,3]);
-  G.open(`<p class="mute">週間テスト ${T.a.length+1} / 10　${cat(q.k).n}</p><p class="q">${q.q}</p>${q.f?`<div class="fig">${FIG[q.f]}</div>`:''}${ord.map((o,i)=>`<button class="ch" data-w="${i}"><b>${'イロハニ'[i]}</b><span>${q.choices[o]}</span></button>`).join('')}<p class="mute">答え合わせは最後にまとめて出ます。</p>`);
+  G.open(`<p class="mute">週間テスト ${T.a.length+1} / 10　${sub(q.s).n}</p><p class="q">${q.q}</p>${q.f?`<div class="fig">${FIG[q.f]}</div>`:''}${ord.map((o,i)=>`<button class="ch" data-w="${i}"><b>${'イロハニ'[i]}</b><span>${q.choices[o]}</span></button>`).join('')}<p class="mute">答え合わせは最後にまとめて出ます。</p>`);
 }
 function pick(i){const T=G.S.wt;if(!T||T.a.length>=10||posting)return;T.a.push(ord[i]);G.save();show()}
 async function send(){
